@@ -15,3 +15,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Development database
+
+The Neon database is in development and schema changes do not need to preserve backwards compatibility. Edit `lib/db/schema.ts` and apply schema changes with `npm run db:push`.
+
+Do not run `db:migrate`, `drizzle-kit migrate`, or a Drizzle programmatic migrator. Do not generate or keep migration SQL, snapshots, or journals.

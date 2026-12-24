@@ -14,6 +14,18 @@ Ouvrez [localhost:3000](http://localhost:3000). La page d’accueil se trouve da
 - `npm run build` compile la version de production.
 - `npm start` sert la version de production après compilation.
 
+## Base de données Neon
+
+Renseignez dans `.env.local` les variables listées dans `.env.example`. Utilisez l’URL Neon avec pool de connexions (`-pooler` dans le nom d’hôte) pour `DATABASE_URL` et l’URL directe vers la même base pour `DATABASE_URL_UNPOOLED`. Le client Drizzle `db`, disponible via `@/lib/db`, s’utilise dans le code serveur.
+
+Déclarez les tables dans `lib/db/schema.ts`, puis synchronisez le schéma avec la branche Neon de développement. La commande utilise `DATABASE_URL_UNPOOLED`.
+
+```sh
+npm run db:push
+```
+
+Si la connexion à Neon expire avec `ETIMEDOUT` sous Node.js, relancez la commande avec `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2500 npm run db:push`.
+
 ## shadcn/ui
 
 Le projet utilise Base UI, le style Nova et les icônes Lucide. Les alias sont définis dans `components.json`. Les couleurs et les rayons se règlent dans `app/globals.css`. Tailwind CSS 4 est chargé par Turbopack dans `next.config.ts`.
