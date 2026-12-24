@@ -13,3 +13,28 @@ Ouvrez [localhost:3000](http://localhost:3000). La page d’accueil se trouve da
 - `npm run typecheck` vérifie les types TypeScript.
 - `npm run build` compile la version de production.
 - `npm start` sert la version de production après compilation.
+
+## shadcn/ui
+
+Le projet utilise Base UI, le style Nova et les icônes Lucide. Les alias sont définis dans `components.json`. Les couleurs et les rayons se règlent dans `app/globals.css`. Tailwind CSS 4 est chargé par Turbopack dans `next.config.ts`.
+
+Pour ajouter un composant du registre officiel, par exemple un badge, exécutez cette commande à la racine du projet.
+
+```sh
+npx shadcn@latest add @shadcn/badge
+```
+
+## Maquettes
+
+Chaque route présente un état fixe. Seule la barre latérale du cours est interactive. Utilisez le menu hamburger ou Ctrl+B (⌘B sur Mac) pour ouvrir ou réduire le plan. Sur mobile, Échap ferme le panneau.
+
+| Écran           | Route         |
+| --------------- | ------------- |
+| Explorer        | `/`           |
+| Leçon guidée    | `/lecon`      |
+| Exercice        | `/exercice`   |
+| Correction      | `/correction` |
+| Recherche       | `/recherche`  |
+| Langue du cours | `/langue`     |
+
+Les pages partagent l’en-tête de `components/header.tsx`. Le layout partagé `components/course/course-layout.tsx` gère le plan à gauche, en mode compact de 768 à 1 260 px et en panneau superposé sous 768 px. Les illustrations de `public/illustrations` proviennent des aperçus de référence en 1440 × 900.
