@@ -1,10 +1,31 @@
 {
   "skills": {
+    "gsap-react": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "35fd08f2cbfc945f1a8cdd39e232882a19e27781a4043ee1bc71f65432f03389",
+      "skillPath": "skills/gsap-react/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "react-three-fiber": {
+      "commit": "0e1893d47fe889fdf0e31c567e81675104aaab00",
+      "computedHash": "3cfdae1ac1e20aae5527938e8b56bad1fc6b39198e19d095d090afcaebebb469",
+      "skillPath": "skills/react-three-fiber/SKILL.md",
+      "source": "vercel-labs/json-render",
+      "sourceType": "github"
+    },
     "shadcn": {
       "commit": "3f0c4acdb926c227e3d39f500802815f8de261c3",
       "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
       "skillPath": "skills/shadcn/SKILL.md",
       "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "threejs-impl-drei": {
+      "commit": "6c190f0db95d6e4b77d7843d181c6d3325c09d0e",
+      "computedHash": "26b4c7a4d3cb8f67fe26261e34bd1a9a28bc7483b1e0a9aa5677767837c800e6",
+      "skillPath": "skills/source/threejs-impl/threejs-impl-drei/SKILL.md",
+      "source": "FreekHeijting/Three.js-Claude-Skill-Package",
       "sourceType": "github"
     }
   },

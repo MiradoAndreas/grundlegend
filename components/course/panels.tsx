@@ -1,4 +1,9 @@
-import { Check } from "lucide-react";
+"use client";
+import { useRouter } from "next/navigation";
+import { advance } from "@/app/actions";
+import { useFormStatus } from "react-dom";
+import { ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -6,9 +11,6 @@ import {
   CardTitle,
   CardAction,
 } from "@/components/ui/card";
-import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { FieldGroup, Field, FieldLabel } from "@/components/ui/field";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Table,
   TableBody,
@@ -18,121 +20,151 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Status } from "./outline";
+import type { steps } from "@/lib/db/schema";
 
-const queues = [
-  ["Q0", "Haute", "2 ms"],
-  ["Q1", "Moyenne", "4 ms"],
-  ["Q2", "Basse", "Jusqu’à la fin"],
-];
+export function StepNavigation({
+  slug,
+  stepId,
+  children,
+}: {
+  slug: string;
+  stepId: number;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
+  async function submit() {
+    const next = await advance(slug, stepId);
+    router.push(next);
+  }
+  return (
+    <form className="flex items-center gap-2.5" action={submit}>
+      {children}
+    </form>
+  );
+}
 
-export function Guide() {
+export function NextButton({ last, end }: { last: boolean; end: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <Button size="lg" type="submit" disabled={pending}>
+      {pending
+        ? "Enregistrement…"
+        : last
+          ? "Terminer"
+          : end
+            ? "Leçon suivante"
+            : "Suivant"}
+      <ChevronRight data-icon="inline-end" />
+    </Button>
+  );
+}
+export function Guide({
+  intro,
+  detail,
+  exercise,
+  step,
+  count,
+  objectives,
+}: {
+  intro: string;
+  detail?: string;
+  exercise?: [string, string];
+  step: typeof steps.$inferSelect;
+  count: number;
+  objectives: { title: string; done: boolean; active: boolean }[];
+}) {
   return (
     <div className="guide flex flex-col gap-5">
       <Card className="explanation">
         <CardHeader>
-          <p className="eyebrow">Étape 1 sur 7</p>
-          <CardTitle>Quelle tâche passe en premier ?</CardTitle>
+          <p className="eyebrow">
+            {step.position === count
+              ? "Bilan"
+              : step.position === 1
+                ? "Question de départ"
+                : "Exemple guidé"}
+          </p>
+          <CardTitle>{intro}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p>
-            Le processeur choisit la première tâche de la file non vide la plus
-            prioritaire. Ici, P3 passe avant P2 et P1.
-          </p>
-          <Table aria-label="Priorités des files">
-            <TableHeader>
-              <TableRow>
-                <TableHead>File</TableHead>
-                <TableHead>Priorité</TableHead>
-                <TableHead>Durée du tour</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {queues.map(([id, priority, time]) => (
-                <TableRow key={id}>
-                  <TableCell>{id}</TableCell>
-                  <TableCell>{priority}</TableCell>
-                  <TableCell>{time}</TableCell>
-                </TableRow>
+          {detail && (
+            <p className="mb-5 leading-relaxed text-subtle">{detail}</p>
+          )}
+          {step.position === count && exercise ? (
+            <div className="space-y-3">
+              <p className="font-semibold text-primary">À toi de jouer</p>
+              <p>{exercise[0]}</p>
+              <details className="rounded-lg border bg-background/60 p-3">
+                <summary className="cursor-pointer font-medium">
+                  Voir la correction
+                </summary>
+                <p className="mt-2 text-subtle">{exercise[1]}</p>
+              </details>
+            </div>
+          ) : step.position % 2 === 1 ? (
+            <ol className="space-y-3">
+              {step.rows.map((row, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-sm text-primary">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <strong>{row[0]}</strong>
+                    <div className="text-sm text-muted-foreground">
+                      {row
+                        .slice(1)
+                        .map((v, j) => step.headers[j + 1] + " · " + v)
+                        .join(" / ")}
+                    </div>
+                  </div>
+                </li>
               ))}
-            </TableBody>
-          </Table>
-          <p className="mt-3.5 text-sm text-muted-foreground">
-            FCFS = premier arrivé, premier servi.
+            </ol>
+          ) : (
+            <Table aria-label={step.title}>
+              <TableHeader>
+                <TableRow>
+                  {step.headers.map((h) => (
+                    <TableHead key={h}>{h}</TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {step.rows.map((row, i) => (
+                  <TableRow key={i}>
+                    {row.map((cell, j) => (
+                      <TableCell key={j}>{cell}</TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          <p className="mt-5 rounded-lg border-l-2 border-primary bg-accent/50 p-3 text-sm text-subtle">
+            {step.note}
           </p>
         </CardContent>
       </Card>
       <Card className="objectives">
         <CardHeader>
           <CardTitle>Objectifs de la leçon</CardTitle>
-          <CardAction>1 / 3</CardAction>
+          <CardAction>
+            {objectives.filter((o) => o.done).length} / {objectives.length}
+          </CardAction>
         </CardHeader>
         <CardContent>
           <ul>
-            {[
-              "Repérer la file prioritaire",
-              "Suivre une tâche entre les files",
-              "Expliquer le regain de priorité",
-            ].map((item, i) => (
-              <li key={item}>
+            {objectives.map((o) => (
+              <li key={o.title}>
                 <Status
-                  state={i === 0 ? "done" : i === 1 ? "current" : "pending"}
+                  state={o.done ? "done" : o.active ? "current" : "pending"}
                 />
-                {item}
+                {o.title}
               </li>
             ))}
           </ul>
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-export function Quiz({ corrected }: { corrected: boolean }) {
-  return (
-    <Card className="quiz" data-corrected={corrected}>
-      <CardHeader>
-        <p className="eyebrow">Exercice / Étape 7 sur 7</p>
-        <CardTitle>Où va la tâche P3 ?</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p>
-          P3 utilise ses 2 ms dans la file Q0 et doit encore travailler. Dans
-          quelle file sera-t-elle placée au prochain tour ?
-        </p>
-        <FieldGroup>
-          <RadioGroup value="Q1" readOnly aria-label="File de destination">
-            {queues.map(([id, priority]) => (
-              <Field
-                orientation="horizontal"
-                key={id}
-                data-selected={id === "Q1"}
-              >
-                {corrected && id === "Q1" ? <Status state="done" /> : null}
-                <RadioGroupItem id={id} value={id} />
-                <FieldLabel htmlFor={id}>
-                  {id} · Priorité {priority.toLowerCase()}
-                </FieldLabel>
-              </Field>
-            ))}
-          </RadioGroup>
-        </FieldGroup>
-        {corrected ? (
-          <Alert role="note">
-            <AlertTitle>
-              <Check size={20} />
-              Bonne réponse !
-            </AlertTitle>
-            <AlertDescription>
-              P3 a épuisé son tour. Elle descend en Q1, où elle disposera de 4
-              ms.
-            </AlertDescription>
-          </Alert>
-        ) : (
-          <p className="mt-9 text-sm text-muted-foreground">
-            Une seule réponse possible.
-          </p>
-        )}
-      </CardContent>
-    </Card>
   );
 }

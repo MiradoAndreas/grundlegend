@@ -22,7 +22,14 @@ Déclarez les tables dans `lib/db/schema.ts`, puis synchronisez le schéma avec 
 
 ```sh
 npm run db:push
+npm run db:seed
 ```
+
+La seconde commande initialise le thème « Systèmes d’exploitation ». Le fichier `lib/db/chapters.json` décrit les chapitres et `lib/db/content.mjs` fournit les leçons, leurs étapes, les tableaux et les légendes. Le chargement est transactionnel. Conservez les slugs et les positions des étapes lors des mises à jour pour préserver les validations.
+
+Le thème conserve la table historique `lessons`. Chaque chapitre regroupe plusieurs entrées de `chapter_lessons`. Chaque entrée possède des étapes ordonnées dans `lesson_steps`. Les chapitres déjà terminés avant cette évolution conservent leurs acquis lors du chargement.
+
+Le bouton « Suivant » valide uniquement l’étape affichée. Les numéros permettent de naviguer librement. Le pourcentage global correspond aux étapes validées dans `step_progress`. Le plan compte les leçons entièrement terminées. Le cookie HttpOnly `grundlegend` identifie le navigateur pendant un an après la dernière validation. Sa suppression fait perdre l’accès à cette progression.
 
 Si la connexion à Neon expire avec `ETIMEDOUT` sous Node.js, relancez la commande avec `NODE_OPTIONS=--network-family-autoselection-attempt-timeout=2500 npm run db:push`.
 
@@ -36,17 +43,16 @@ Pour ajouter un composant du registre officiel, par exemple un badge, exécutez 
 npx shadcn@latest add @shadcn/badge
 ```
 
-## Maquettes
+## Navigation
 
-Chaque route présente un état fixe. Seule la barre latérale du cours est interactive. Utilisez le menu hamburger ou Ctrl+B (⌘B sur Mac) pour ouvrir ou réduire le plan. Sur mobile, Échap ferme le panneau.
+Utilisez le menu sur petit écran ou Ctrl+B (⌘B sur Mac) pour ouvrir ou réduire le plan. Sur mobile, Échap ferme le panneau.
 
 | Écran           | Route         |
 | --------------- | ------------- |
 | Explorer        | `/`           |
 | Leçon guidée    | `/lecon`      |
-| Exercice        | `/exercice`   |
-| Correction      | `/correction` |
+| Étape | `/lecon/[slug]/[chapter]/[lesson]?etape=1` |
 | Recherche       | `/recherche`  |
 | Langue du cours | `/langue`     |
 
-Les pages partagent l’en-tête de `components/header.tsx`. Le layout partagé `components/course/course-layout.tsx` gère le plan à gauche, en mode compact de 768 à 1 260 px et en panneau superposé sous 768 px. Les illustrations de `public/illustrations` proviennent des aperçus de référence en 1440 × 900.
+Les pages partagent l’en-tête de `components/header.tsx`. Le layout partagé `components/course/course-layout.tsx` gère le plan à gauche, en mode compact de 768 à 1 260 px et en panneau superposé sous 768 px. Les schémas SVG sont rendus avec les données de la leçon. Les fichiers `files.png` et `fcfs.png` sont les illustrations fournies pour les deux exemples d’ordonnancement.
