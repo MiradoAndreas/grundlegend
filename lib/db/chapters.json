@@ -1,0 +1,102 @@
+[
+  {
+    "slug": "fondamentaux",
+    "title": "Fondamentaux",
+    "objective": "Distinguer application, noyau et matériel.",
+    "content": [
+      "Un système d’exploitation partage le processeur, la mémoire et les périphériques entre les programmes. Il présente des abstractions stables, comme les fichiers, qui masquent les différences entre matériels.",
+      "Au démarrage, le chargeur place le noyau en mémoire. Celui-ci initialise les pilotes et lance les premiers services. Les applications s’exécutent ensuite en mode utilisateur, avec des droits limités."
+    ],
+    "example": "Un éditeur appelle read pour lire un fichier. Cet appel système transfère le contrôle au noyau, qui vérifie le descripteur et copie les données disponibles avant de rendre la main."
+  },
+  {
+    "slug": "processus-et-threads",
+    "title": "Processus et threads",
+    "objective": "Suivre une tâche entre les états prêt, en exécution et bloqué.",
+    "content": [
+      "Un programme est un ensemble d’instructions. Un processus en est une instance avec un espace d’adressage et des ressources ouvertes. Ses threads partagent le code et le tas, mais chacun possède sa pile et ses registres.",
+      "Un thread prêt attend un cœur. Une fois choisi, il s’exécute. Une lecture bloquante le met en attente si les données manquent. À leur arrivée, il redevient prêt. Lors d’un changement de contexte, le noyau sauvegarde les registres pour permettre une reprise ultérieure."
+    ],
+    "example": "Un navigateur peut laisser son interface répondre pendant qu’un autre thread attend le réseau. Si les deux modifient une même liste, ils doivent coordonner leurs accès."
+  },
+  {
+    "slug": "ordonnancement",
+    "title": "Ordonnancement",
+    "objective": "Comparer temps de réponse et temps de séjour.",
+    "content": [
+      "Le temps de réponse mesure le délai avant la première exécution. Le temps de séjour va de l’arrivée à la fin. FCFS sert les tâches par ordre d’arrivée. SJF choisit la plus courte durée estimée et SRTF peut interrompre la tâche courante si une autre finira plus vite.",
+      "Le tourniquet limite chaque tour à un quantum. Un quantum court améliore la réactivité mais multiplie les changements de contexte. Sur plusieurs cœurs, équilibrer la charge peut coûter des transferts de données entre caches."
+    ],
+    "example": "Dans ces files à rétroaction, Q0 passe avant Q1, puis Q2. Une tâche qui épuise son tour descend d’un niveau. Q0 accorde 2 ms, Q1 accorde 4 ms et Q2 suit FCFS. Une remontée périodique évite une attente indéfinie."
+  },
+  {
+    "slug": "concurrence",
+    "title": "Concurrence",
+    "objective": "Reconnaître une course critique et prévenir un interblocage.",
+    "content": [
+      "Une opération comme compteur += 1 peut se décomposer en lecture, calcul et écriture. Deux threads qui lisent la même ancienne valeur peuvent écraser leurs résultats. Un mutex réserve la section critique à un seul thread à la fois.",
+      "Un sémaphore permet de compter plusieurs ressources disponibles. Pour éviter une attente circulaire lorsque plusieurs verrous sont nécessaires, tous les threads peuvent les acquérir dans le même ordre."
+    ],
+    "example": "Alice détient A et attend B. Bob détient B et attend A. Aucun ne peut avancer. Si tous doivent obtenir A avant B, Bob ne peut plus retenir B en attendant A."
+  },
+  {
+    "slug": "memoire",
+    "title": "Mémoire",
+    "objective": "Décomposer une adresse virtuelle en numéro de page et déplacement.",
+    "content": [
+      "Chaque processus voit un espace virtuel découpé en pages. La table des pages associe les pages présentes à des cadres de mémoire physique et porte leurs droits. La MMU traduit les adresses et le TLB conserve des traductions récentes.",
+      "Si une page valide est absente, un défaut de page donne la main au noyau. Celui-ci obtient un cadre, recharge ou initialise la page, met à jour la table puis relance l’instruction. Une page modifiée peut nécessiter une écriture avant éviction."
+    ],
+    "example": "Avec des pages de 4 096 octets numérotées dès zéro, l’adresse 5 000 appartient à la page 1. Le déplacement vaut 5 000 − 4 096 = 904. Seul le numéro de page change lors de la traduction."
+  },
+  {
+    "slug": "entrees-sorties",
+    "title": "Entrées et sorties",
+    "objective": "Expliquer le rôle d’un pilote, du DMA et des interruptions.",
+    "content": [
+      "Le pilote traduit les requêtes du noyau en commandes propres au périphérique. Avec la scrutation, le processeur consulte régulièrement un registre. Avec les interruptions, le périphérique peut signaler un événement dès qu’il survient.",
+      "Le DMA permet à un contrôleur de transférer un bloc entre un périphérique et la mémoire après configuration par le processeur. Un tampon absorbe les écarts de débit entre producteur et consommateur."
+    ],
+    "example": "Pour lire un bloc sur SSD, le pilote prépare un tampon et soumet la commande. Pendant le transfert, un autre thread peut travailler. Une interruption de fin permet ensuite au noyau de réveiller le lecteur."
+  },
+  {
+    "slug": "systemes-de-fichiers",
+    "title": "Systèmes de fichiers",
+    "objective": "Relier un chemin aux données persistantes.",
+    "content": [
+      "Dans un système de fichiers de type Unix, chaque répertoire associe des noms à des numéros d’inode. L’inode décrit les droits, la taille et la localisation des données. L’ouverture renvoie un descripteur utilisé ensuite pour lire ou écrire.",
+      "Les écritures peuvent rester en cache. La journalisation consigne les modifications prévues pour rétablir un état cohérent après une panne. Elle ne garantit pas à elle seule la persistance des dernières données de chaque fichier."
+    ],
+    "example": "Deux liens physiques a et b désignent le même inode. Supprimer a retire une entrée du répertoire. L’espace reste occupé tant que b existe ou que le fichier reste ouvert."
+  },
+  {
+    "slug": "protection-et-securite",
+    "title": "Protection et sécurité",
+    "objective": "Appliquer le principe du moindre privilège.",
+    "content": [
+      "Le noyau vérifie si une identité peut effectuer une opération sur une ressource. Les permissions Unix distinguent propriétaire, groupe et autres. Pour un fichier, r autorise la lecture, w l’écriture et x l’exécution.",
+      "Sur un répertoire, x permet la traversée et r la liste des noms. Modifier les entrées demande en général w et x. Limiter les droits d’un service réduit les conséquences d’une erreur."
+    ],
+    "example": "Le mode 640 se décompose en 6 = 4 + 2 pour le propriétaire, 4 pour le groupe et 0 pour les autres. Le propriétaire peut lire et écrire. Le groupe peut seulement lire."
+  },
+  {
+    "slug": "virtualisation",
+    "title": "Virtualisation",
+    "objective": "Choisir entre machine virtuelle et conteneur.",
+    "content": [
+      "Un hyperviseur présente à chaque machine virtuelle des processeurs, une mémoire et des périphériques virtuels. Chaque système invité démarre son propre noyau et peut appliquer ses propres politiques d’ordonnancement.",
+      "Les conteneurs Linux partagent le noyau de leur hôte. Les espaces de noms isolent notamment la vue des processus et du réseau. Les groupes de contrôle limitent les ressources consommées."
+    ],
+    "example": "Pour tester deux versions d’une bibliothèque, deux conteneurs suffisent souvent. Pour tester deux versions du noyau simultanément sur une même machine physique, on peut démarrer deux machines virtuelles."
+  },
+  {
+    "slug": "synthese",
+    "title": "Synthèse",
+    "objective": "Reconstituer une lecture de fichier de bout en bout.",
+    "content": [
+      "Un processus ouvre un chemin. Le noyau résout les répertoires et contrôle les permissions. À la lecture, il consulte le cache de pages. Si les données sont présentes, il peut répondre sans solliciter le disque.",
+      "En cas de défaut de cache, le pilote lance une entrée-sortie. Le thread qui attend les données se bloque. L’ordonnanceur choisit un autre thread prêt. Après le transfert, le noyau réveille le lecteur, qui reprendra quand un cœur lui sera attribué."
+    ],
+    "example": "Un traitement effectue 2 ms de calcul, attend le SSD 8 ms puis calcule encore 3 ms. Sans autre attente, le temps de séjour vaut 13 ms mais le temps CPU vaut 5 ms. Un autre processus peut exploiter les 8 ms libres."
+  }
+]

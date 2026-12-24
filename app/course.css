@@ -101,27 +101,9 @@
   margin: auto;
   padding: 32px 32px 26px 20px;
 }
-.simulation {
+.guided-stage {
   padding-top: 3px;
   align-self: center;
-}
-.simulation-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 18px;
-  margin: 16px 26px 12px;
-  font-size: 14px;
-  color: var(--muted-foreground);
-}
-.simulation-tools button {
-  color: var(--foreground);
-  font-size: 14px;
-  gap: 8px;
-  padding-inline: 15px;
-}
-.simulation-tools button svg {
-  color: var(--primary);
 }
 .lesson-footer {
   border-top: 1px solid var(--border);
@@ -159,13 +141,10 @@
     max-width: 720px;
     padding: 24px 16px;
   }
-  .simulation-tools {
-    margin-inline: 0;
-  }
   .lesson-footer {
     padding: 18px;
   }
-  .simulation > div:first-child {
+  .guided-stage > div:first-child {
     padding-inline: 0;
   }
 }
@@ -179,9 +158,6 @@
   .lesson-footer li {
     width: min(11cqw, 42px);
     height: 38px;
-  }
-  .simulation-tools > div {
-    width: 100%;
   }
 }
 .lesson-body [data-slot="card"] {
@@ -198,9 +174,6 @@
   line-height: 25px;
   color: var(--subtle);
   max-width: 325px;
-}
-.explanation {
-  min-height: 444px;
 }
 .explanation [data-slot="card-title"] {
   font-size: 22px;
@@ -221,7 +194,6 @@
 .explanation td:first-child {
   color: var(--primary);
   font-weight: 600;
-  width: 19%;
 }
 .explanation tr:first-child td:first-child {
   color: var(--success);
@@ -257,74 +229,6 @@
 .objectives li:last-child {
   color: var(--muted-foreground);
 }
-.lesson-body .quiz {
-  padding: 26px 25px;
-  gap: 18px;
-}
-.quiz [data-slot="card-title"] {
-  font-size: 24px;
-  line-height: 32px;
-}
-.quiz [data-slot="radio-group"] {
-  margin-top: 60px;
-  gap: 14px;
-}
-.quiz [data-slot="field"] {
-  min-height: 60px;
-  border: 1px solid var(--border);
-  background: var(--secondary);
-  border-radius: 12px;
-  padding: 10px 18px;
-  gap: 14px;
-}
-.quiz [data-slot="field-label"] {
-  font-size: 16px;
-  font-weight: 500;
-}
-.quiz [data-selected="true"] {
-  background: #473027;
-  border-color: var(--primary);
-  color: var(--primary);
-}
-.quiz [data-checked][data-slot="radio-group-item"] {
-  background: none;
-}
-.quiz [data-slot="radio-group-indicator"] span {
-  background: var(--primary);
-}
-.quiz[data-corrected="true"] [data-selected="true"] {
-  background: #293b30;
-  border-color: var(--success);
-  color: var(--success);
-}
-.quiz[data-corrected="true"]
-  [data-selected="true"]
-  [data-slot="radio-group-item"] {
-  position: absolute;
-  opacity: 0;
-}
-.quiz [data-slot="alert"] {
-  margin-top: 38px;
-  min-height: 150px;
-  background: #26332b;
-  border: 0;
-  padding: 18px;
-  align-content: start;
-  gap: 10px;
-}
-.quiz [data-slot="alert-title"] {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: var(--success);
-  font-size: 17px;
-  font-weight: 600;
-}
-.quiz [data-slot="alert-description"] {
-  font-size: 16px;
-  line-height: 25px;
-  color: var(--subtle);
-}
 @media (max-width: 440px) {
   .lesson-body [data-slot="card"] {
     padding: 18px;
@@ -332,7 +236,127 @@
   .explanation :is(td, th) {
     white-space: normal;
   }
-  .quiz [data-slot="radio-group"] {
-    margin-top: 24px;
+}
+.explanation {
+  min-height: 444px;
+}
+.explanation :is(td, th) {
+  white-space: normal;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.explanation [data-slot="table-container"] {
+  overflow-x: auto;
+}
+.explanation table {
+  table-layout: auto;
+}
+@media (max-width: 480px) {
+  .explanation :is(td, th) {
+    font-size: 13px;
+  }
+  .explanation {
+    min-height: 0;
+  }
+}
+.explanation td:first-child {
+  width: auto;
+  white-space: nowrap;
+}
+
+.lesson-body {
+  margin-block: 0;
+  flex: 1;
+}
+.guided-stage {
+  min-width: 0;
+  align-self: start;
+}
+.explanation [data-slot="table-container"] {
+  margin-top: 4px;
+}
+.guide {
+  min-width: 0;
+}
+.lesson-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--background);
+  z-index: 3;
+  min-height: 76px;
+}
+@container (max-width:690px) {
+  .lesson-footer {
+    position: static;
+  }
+  .lesson-footer li {
+    width: min(10cqw, 42px);
+  }
+}
+.explanation [data-slot="card-title"] {
+  text-wrap: balance;
+}
+@container (min-width:921px) {
+  .lesson-body {
+    padding-block: 20px;
+  }
+  .lesson-body [data-slot="card"] {
+    padding: 18px;
+    gap: 12px;
+  }
+  .objectives li + li {
+    margin-top: 10px;
+  }
+}
+
+.solo-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 7px;
+  font-size: 14px;
+  padding: 6px 12px;
+  margin: 10px 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--muted-foreground);
+}
+.solo-toggle:hover,
+.solo-toggle[aria-pressed="true"] {
+  color: var(--primary);
+  background: var(--accent);
+}
+.lesson-main[data-solo="true"] .lesson-body {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 940px;
+  padding-top: 0;
+}
+.lesson-main[data-solo="true"] :is(.guide, .guided-stage > div:first-child p) {
+  display: none;
+}
+.lesson-main[data-solo="true"] .course-board {
+  height: clamp(235px, 100dvh - 525px, 610px);
+}
+.lesson-main[data-solo="true"] .guided-stage > div:first-child {
+  height: auto !important;
+}
+
+@container (min-width: 921px) {
+  .lesson-main[data-solo="true"] .guided-stage figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(265px, 1fr);
+    column-gap: 20px;
+    align-items: center;
+  }
+  .lesson-main[data-solo="true"] .course-board {
+    grid-column: 1/-1;
+    height: clamp(245px, 100dvh - 430px, 610px);
+  }
+  .lesson-main[data-solo="true"] [data-evidence] {
+    grid-row: 2/4;
+    grid-column: 1;
+  }
+  .lesson-main[data-solo="true"] .guided-stage figure > div {
+    grid-column: 2;
   }
 }

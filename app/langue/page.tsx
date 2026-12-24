@@ -1,27 +1,12 @@
-import { Check } from "lucide-react";
-import { Workspace } from "@/components/course/workspace";
-const languages = [
-  ["FR", "Français", ""],
-  ["EN", "English", "Anglais"],
-  ["ES", "Español", "Espagnol"],
-  ["DE", "Deutsch", "Allemand"],
-  ["PT", "Português", "Portugais"],
-];
-export default function LanguagePage() {
+import Link from "next/link";
+import { Explorer } from "@/components/explorer";
+export default function Page() {
   return (
     <>
-      <Workspace />
-      <aside className="languages" aria-label="Langue du cours">
-        <h2 className="eyebrow">Langue du cours</h2>
-        <ul>
-          {languages.map(([code, name, translation]) => (
-            <li key={code} aria-current={code === "FR"}>
-              <span>{code === "FR" ? <Check size={17} /> : code}</span>
-              <span lang={code.toLowerCase()}>{name}</span>
-              <small>{translation}</small>
-            </li>
-          ))}
-        </ul>
+      <Explorer />
+      <aside className="languages">
+        <h2 className="eyebrow">Langue disponible</h2>
+        <Link href="/">Français · Fermer</Link>
       </aside>
     </>
   );

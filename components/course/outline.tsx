@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import {
   SidebarContent,
@@ -9,26 +10,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Progress } from "@/components/ui/progress";
-const chapters = [
-  ["Fondamentaux", ""],
-  ["Processus et threads", ""],
-  ["Ordonnancement", "3/5"],
-  ["Concurrence", "0/8"],
-  ["Mémoire", "0/9"],
-  ["Entrées et sorties", "0/6"],
-  ["Systèmes de fichiers", "0/4"],
-  ["Protection et sécurité", "0/3"],
-  ["Virtualisation", "0/2"],
-  ["Synthèse", "0/2"],
-];
-const lessons = [
-  "Bases de l’ordonnancement",
-  "FCFS, SJF et SRTF",
-  "Tourniquet et priorité",
-  "Files multiniveaux à rétroaction",
-  "Ordonnancement multicœur",
-];
-
+import Link from "next/link";
+import type { Course } from "@/lib/course";
 export function Status({ state }: { state: "done" | "current" | "pending" }) {
   return (
     <span
@@ -43,21 +26,33 @@ export function Status({ state }: { state: "done" | "current" | "pending" }) {
   );
 }
 
-export function Outline() {
-  const { isMobile, state, setOpen } = useSidebar();
+export function Outline({
+  course,
+  current,
+}: {
+  course: Course;
+  current: number;
+}) {
+  const { chapters, percent } = course;
+  const { isMobile, state, setOpenMobile } = useSidebar();
+  const active = chapters.find((c) =>
+    c.lessons.some((l) => l.id === current),
+  )?.id;
+  const [open, setOpen] = useState(active);
+  const units = chapters.flatMap((c) => c.lessons);
   if (!isMobile && state === "collapsed") {
     return (
       <SidebarContent className="compact-outline">
         <nav aria-label="Chapitres du cours">
           <SidebarMenu className="items-center gap-3">
-            {chapters.map(([name], i) => (
+            {chapters.map(({ title: name, path, id }, i) => (
               <SidebarMenuItem key={name}>
                 <SidebarMenuButton
                   className="justify-center"
                   aria-label={name}
                   tooltip={name}
-                  isActive={i === 2}
-                  onClick={() => setOpen(true)}
+                  isActive={id === active}
+                  render={<Link href={path} />}
                 >
                   {String(i + 1).padStart(2, "0")}
                 </SidebarMenuButton>
@@ -80,39 +75,59 @@ export function Outline() {
         <aside className="outline-panel">
           {!isMobile && <p className="eyebrow">Plan du cours</p>}
           <h2 className="mt-1.5 mb-[26px] text-xl font-semibold tracking-[-.035em]">
-            Systèmes d’exploitation
+            {course.title}
           </h2>
           <ol>
-            {chapters.map(([name, count], i) => (
-              <li key={name}>
-                <div
-                  className="flex h-11 items-center gap-2 text-[15px] font-semibold aria-current:text-primary"
-                  aria-current={i === 2}
+            {chapters.map(({ id, title, lessons, done }, i) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  aria-expanded={open === id}
+                  onClick={() => setOpen(open === id ? undefined : id)}
+                  className="flex w-full h-11 items-center gap-2 text-[15px] font-semibold aria-expanded:text-primary cursor-pointer"
                 >
-                  {i === 2 ? (
+                  {open === id ? (
                     <ChevronDown size={14} />
                   ) : (
                     <ChevronRight size={14} className="text-muted-foreground" />
                   )}
-                  {String(i + 1).padStart(2, "0")}. {name}
+                  {String(i + 1).padStart(2, "0")}. {title}
                   <span className="ml-auto text-[13px] font-medium text-muted-foreground">
-                    {count || <Check size={16} className="text-success" />}
+                    {done ? (
+                      <Check
+                        size={16}
+                        aria-label="Terminé"
+                        className="text-success"
+                      />
+                    ) : (
+                      lessons.filter((l) => l.done).length +
+                      "/" +
+                      lessons.length
+                    )}
                   </span>
-                </div>
-                {i === 2 && (
+                </button>
+                {open === id && (
                   <ol className="ml-3">
-                    {lessons.map((title, j) => (
-                      <li
-                        key={title}
-                        className="lesson-name"
-                        aria-current={j === 3 ? "step" : undefined}
-                      >
-                        <Status
-                          state={
-                            j < 3 ? "done" : j === 3 ? "current" : "pending"
-                          }
-                        />
-                        {title}
+                    {lessons.map((l) => (
+                      <li key={l.id}>
+                        <Link
+                          href={l.path}
+                          prefetch={false}
+                          onClick={() => setOpenMobile(false)}
+                          className="lesson-name"
+                          aria-current={l.id === current ? "step" : undefined}
+                        >
+                          <Status
+                            state={
+                              l.done
+                                ? "done"
+                                : l.id === current
+                                  ? "current"
+                                  : "pending"
+                            }
+                          />
+                          {l.title}
+                        </Link>
                       </li>
                     ))}
                   </ol>
@@ -121,13 +136,13 @@ export function Outline() {
             ))}
           </ol>
           <div className="mt-auto flex items-center gap-3.5 text-sm font-medium">
-            19 / 55{" "}
+            {units.filter((c) => c.done).length} / {units.length}{" "}
             <Progress
               className="w-[132px]"
-              value={35}
+              value={percent}
               aria-label="Avancement du cours"
             />
-            <span className="text-muted-foreground">35 %</span>
+            <span className="text-muted-foreground">{percent} %</span>
           </div>
         </aside>
       </SidebarContent>
