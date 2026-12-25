@@ -1,15 +1,26 @@
-import type { Scene } from "@/components/visualization/engine";
-import type { Device } from "@/components/visualization/computer";
-type Step = Scene<Device> & {
-  name: string;
+import type { StepPresentation } from "./schema";
+
+type Step = StepPresentation & {
   title: string;
   body: string;
-  detail: string;
   tip: string;
-  caption: string;
 };
-const all: Device[] = ["app", "os", "cpu", "ram", "disk"];
-export const lesson: Step[] = [
+const all: StepPresentation["focus"] = ["app", "os", "cpu", "ram", "disk"];
+const answers = [
+  [
+    "La version recadrée",
+    "Le recadrage était dans la mémoire vive. Elle perd son contenu à l’arrêt. Quelle version a été écrite sur le disque ?",
+  ],
+  [
+    "La photo originale",
+    "Exact ! Seule la copie en RAM a changé. Enregistrer aurait permis d’écrire le résultat sur le support de stockage.",
+  ],
+  [
+    "Aucune photo",
+    "L’arrêt efface la mémoire vive. Le fichier, lui, existait déjà sur le support de stockage. Essaie encore.",
+  ],
+];
+const scenes: Step[] = [
   {
     name: "Le système",
     title: "Qui organise le travail ?",
@@ -114,5 +125,45 @@ export const lesson: Step[] = [
     caption: "Repère le composant qui conserve le fichier hors tension.",
     focus: ["ram", "disk", "app"],
     route: [],
+    quiz: answers.map(([label, feedback], index) => ({ label, feedback, correct: index === 1 })),
   },
 ];
+
+export const introductionChapter = {
+  slug: "introduction",
+  position: 0,
+  title: "Introduction",
+  objective: "Comprendre comment le système coordonne l’application et le matériel.",
+  content: [scenes[0].body, scenes[0].detail],
+  example: scenes[0].tip,
+};
+
+export const introductionLesson = {
+  chapter: introductionChapter.position,
+  slug: "role-du-systeme",
+  title: "Qu’est-ce qu’un système d’exploitation ?",
+  intro: "Que se passe-t-il lorsque tu ouvres une photo en écoutant de la musique ?",
+  diagram: "computer",
+  labels: ["Application", "Système", "Processeur", "Mémoire vive", "Stockage"],
+  objectives: [
+    "Distinguer l’application, le noyau et le matériel",
+    "Suivre l’ouverture et la lecture de la photo",
+    "Distinguer mémoire vive et stockage",
+  ],
+  minutes: scenes.length + 1,
+  steps: scenes.map(({ title, body, tip }, i) => ({
+    position: i + 1,
+    title,
+    body,
+    note: tip,
+    headers: [],
+    rows: [],
+    objective: [0, 0, 1, 1, 1, 2, 2][i],
+  })),
+};
+
+export const introductionPresentations = scenes.map(
+  ({ name, detail, caption, focus, route, view, revealPhoto, quiz }) => ({
+    name, detail, caption, focus, route, view, revealPhoto, quiz,
+  }),
+);

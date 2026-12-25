@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { advance } from "@/app/actions";
 import { useFormStatus } from "react-dom";
@@ -20,7 +21,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Status } from "./outline";
-import type { steps } from "@/lib/db/schema";
+import type { StepPresentation, steps } from "@/lib/db/schema";
 
 export function StepNavigation({
   slug,
@@ -59,38 +60,69 @@ export function NextButton({ last, end }: { last: boolean; end: boolean }) {
   );
 }
 export function Guide({
-  intro,
   detail,
   exercise,
   step,
   count,
   objectives,
+  presentation,
+  quizNavigation,
 }: {
-  intro: string;
   detail?: string;
   exercise?: [string, string];
   step: typeof steps.$inferSelect;
   count: number;
+  presentation: StepPresentation | null;
+  quizNavigation?: { slug: string; end: boolean; last: boolean };
   objectives: { title: string; done: boolean; active: boolean }[];
 }) {
+  const [answer, setAnswer] = useState<number | null>(null);
+  const choices = presentation?.quiz;
+  const selected = answer === null ? undefined : choices?.[answer];
+  const explanation = presentation?.detail ?? detail;
   return (
     <div className="guide flex flex-col gap-5">
       <Card className="explanation">
         <CardHeader>
           <p className="eyebrow">
-            {step.position === count
+            Étape {step.position} sur {count} · {" "}
+            {presentation?.name ?? (step.position === count
               ? "Bilan"
               : step.position === 1
                 ? "Question de départ"
-                : "Exemple guidé"}
+                : "Exemple guidé")}
           </p>
-          <CardTitle>{intro}</CardTitle>
+          <CardTitle aria-live="polite">{step.title}</CardTitle>
         </CardHeader>
         <CardContent>
-          {detail && (
-            <p className="mb-5 leading-relaxed text-subtle">{detail}</p>
+          <p className="mb-4 leading-relaxed text-subtle">{step.body}</p>
+          {explanation && (
+            <p className="mb-5 leading-relaxed text-subtle">{explanation}</p>
           )}
-          {step.position === count && exercise ? (
+          {choices ? (
+            <div className="space-y-3">
+                {choices.map(({ label }, index) => (
+                  <Button
+                    key={label}
+                    type="button"
+                    variant="outline"
+                    aria-pressed={answer === index}
+                    className="w-full justify-start aria-pressed:border-primary"
+                    onClick={() => setAnswer(index)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+                <div role="status" className="text-subtle">
+                  {selected?.feedback}
+                </div>
+                {selected?.correct && quizNavigation && (
+                  <StepNavigation slug={quizNavigation.slug} stepId={step.id}>
+                    <NextButton end={quizNavigation.end} last={quizNavigation.last} />
+                  </StepNavigation>
+                )}
+            </div>
+          ) : presentation ? null : step.position === count && exercise ? (
             <div className="space-y-3">
               <p className="font-semibold text-primary">À toi de jouer</p>
               <p>{exercise[0]}</p>
@@ -140,9 +172,9 @@ export function Guide({
               </TableBody>
             </Table>
           )}
-          <p className="mt-5 rounded-lg border-l-2 border-primary bg-accent/50 p-3 text-sm text-subtle">
+          {step.note && <p className="mt-5 rounded-lg border-l-2 border-primary bg-accent/50 p-3 text-sm text-subtle">
             {step.note}
-          </p>
+          </p>}
         </CardContent>
       </Card>
       <Card className="objectives">

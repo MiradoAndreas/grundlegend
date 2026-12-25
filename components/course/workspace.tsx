@@ -1,16 +1,16 @@
 import { sequences } from "../visualization/sequences";
 import { Walkthrough } from "../visualization/walkthrough";
-import { practice } from "./practice";
 import Link from "next/link";
 import { Check, ChevronLeft, Clock } from "lucide-react";
 import { eq } from "drizzle-orm";
 import { notFound, redirect } from "next/navigation";
 import { catalog } from "@/lib/course";
 import { db } from "@/lib/db";
-import { lessons, steps } from "@/lib/db/schema";
+import { lessons, stepPresentations, steps } from "@/lib/db/schema";
 import { CourseLayout } from "./course-layout";
 import { Guide, NextButton, StepNavigation } from "./panels";
-import { StepHeading } from "./step-heading";
+import { ComputerScene } from "./computer-scene";
+import { practice } from "./practice";
 
 export async function Workspace({
   slug,
@@ -39,13 +39,18 @@ export async function Workspace({
       : unit.steps.find((s) => s.position === position);
   if (!current) notFound();
   const details = await db
-    .select({ lesson: lessons, step: steps })
+    .select({ lesson: lessons, step: steps, presentation: stepPresentations.data })
     .from(lessons)
     .innerJoin(steps, eq(steps.lessonId, lessons.id))
+    .leftJoin(stepPresentations, eq(stepPresentations.stepId, steps.id))
     .where(eq(lessons.id, unit.id))
     .orderBy(steps.position);
   const row = details.find((r) => r.step.id === current.id);
   if (!row) notFound();
+  const { presentation } = row;
+  const hasQuiz = Boolean(presentation?.quiz);
+  const end = unit.steps.at(-1) === current;
+  const last = end && index === units.length - 1;
   const sequence =
     course.slug === "systemes-d-exploitation"
       ? sequences[unit.slug]?.[current.position - 1]
@@ -61,24 +66,31 @@ export async function Workspace({
     active: i === row.step.objective,
   }));
   return (
-    <CourseLayout key={group.id} course={course} current={unit.id}>
+    <CourseLayout
+      key={group.id}
+      course={course}
+      current={unit.id}
+      allowSolo={!hasQuiz}
+    >
       <div className="lesson-body">
         <section className="guided-stage">
-          <StepHeading stepId={current.id}>
+          <div className="px-5">
             <div className="flex flex-wrap items-center gap-2.5 text-sm font-medium text-muted-foreground">
               <span className="eyebrow">{group.title}</span> /{" "}
               <span>
-                {unit.title} · Étape {current.position}/{unit.steps.length}
+                Leçon {index + 1} sur {units.length}
               </span>
             </div>
             <h1 className="mt-3 text-[clamp(27px,2.5vw,36px)] leading-tight font-bold tracking-[-.04em]">
-              {row.step.title}
+              {unit.title}
             </h1>
             <p className="mt-3 max-w-[610px] text-[17px] leading-[26px] text-subtle">
-              {row.step.body}
+              {row.lesson.intro}
             </p>
-          </StepHeading>
-          {sequence && (
+          </div>
+          {presentation ? (
+            <ComputerScene key={current.id} scene={presentation} caption={presentation.caption} />
+          ) : sequence && (
             <Walkthrough
               key={current.id}
               sequence={sequence}
@@ -90,12 +102,13 @@ export async function Workspace({
         </section>
         <Guide
           key={current.id}
-          intro={row.lesson.intro}
           detail={sequence?.detail}
           exercise={practice[unit.slug]}
-          step={row.step}
           count={unit.steps.length}
+          step={row.step}
           objectives={objectives}
+          presentation={presentation}
+          quizNavigation={hasQuiz ? { slug: course.slug, end, last } : undefined}
         />
       </div>
       <footer className="lesson-footer">
@@ -110,30 +123,34 @@ export async function Workspace({
               aria-current={current.id === s.id ? "step" : undefined}
             >
               <Link
-                className="grid size-full place-items-center"
+                className="flex size-full items-center justify-center gap-2"
                 aria-label={
                   "Étape " + s.position + (s.done ? ", terminée" : "")
                 }
                 href={s.path}
                 prefetch={false}
               >
-                {s.done ? <Check size={18} /> : s.position}
+                {s.done && current.id !== s.id ? <Check size={18} /> : s.position}
+                {current.id === s.id && presentation && (
+                  <span className="hidden @min-[960px]:inline">{presentation.name}</span>
+                )}
               </Link>
             </li>
           ))}
         </ol>
-        <StepNavigation slug={course.slug} stepId={current.id}>
+        <div className="flex items-center gap-2.5">
           <Link
             href={previous?.path ?? "/"}
             aria-label={previous ? "Étape précédente" : "Explorer"}
           >
             <ChevronLeft size={20} className="text-muted-foreground" />
           </Link>
-          <NextButton
-            end={unit.steps.at(-1) === current}
-            last={unit.steps.at(-1) === current && index === units.length - 1}
-          />
-        </StepNavigation>
+          {!hasQuiz && (
+            <StepNavigation slug={course.slug} stepId={current.id}>
+              <NextButton end={end} last={last} />
+            </StepNavigation>
+          )}
+        </div>
       </footer>
     </CourseLayout>
   );
