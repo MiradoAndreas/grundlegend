@@ -31,15 +31,6 @@ export async function Explorer() {
                 </h2>
                 <p className="mt-1 text-lg text-subtle">
                   {course.resume.title}
-                  {course.slug === "systemes-d-exploitation" && (
-                    <Link
-                      href="/lecon/introduction"
-                      className="mt-2 block text-base text-primary hover:underline"
-                    >
-                      Introduction animée · Qu’est-ce qu’un système
-                      d’exploitation ?
-                    </Link>
-                  )}
                 </p>
                 <div className="mt-5 flex items-center gap-3 whitespace-nowrap text-sm">
                   <Link

@@ -8,6 +8,15 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { Device } from "../../components/visualization/computer";
+import type { Scene } from "../../components/visualization/engine";
+
+export type StepPresentation = Scene<Device> & {
+  name: string;
+  detail: string;
+  caption: string;
+  quiz?: { label: string; feedback: string; correct: boolean }[];
+};
 
 export const themes = pgTable("lessons", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -85,6 +94,13 @@ export const steps = pgTable(
   },
   (t) => [unique().on(t.lessonId, t.position)],
 );
+
+export const stepPresentations = pgTable("lesson_step_presentations", {
+  stepId: integer()
+    .primaryKey()
+    .references(() => steps.id, { onDelete: "cascade" }),
+  data: jsonb().$type<StepPresentation>().notNull(),
+});
 
 export const progress = pgTable(
   "step_progress",

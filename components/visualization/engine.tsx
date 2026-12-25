@@ -25,19 +25,14 @@ export function Stage<K extends string>({
   entities,
   links,
   scene,
-  paused,
-  replay,
   description,
 }: {
   entities: Record<K, Entity>;
   links: [K, K, number?][];
   scene: Scene<K>;
-  paused: boolean;
-  replay: number;
   description: string;
 }) {
   const svg = useRef<SVGSVGElement>(null);
-  const flow = useRef<gsap.core.Timeline | null>(null);
   const at = (k: K) => project(entities[k].point);
   function path(a: K, b: K) {
     const from = at(a),
@@ -59,13 +54,8 @@ export function Stage<K extends string>({
         },
         (ctx) => {
           const reduce = ctx.conditions?.reduce;
-          const tl = gsap.timeline({
-            repeat: -1,
-            repeatDelay: 1.7,
-            paused: true,
-          });
-          flow.current = tl;
           if (reduce) return;
+          const tl = gsap.timeline({ repeat: -1 }).timeScale(2);
           if (scene.revealPhoto)
             tl.set("[data-photo]", {
               scaleY: 0,
@@ -132,22 +122,15 @@ export function Stage<K extends string>({
                 "<",
               );
           });
-          tl.play();
         },
       );
       return () => motion.revert();
     },
     {
       scope: svg,
-      dependencies: [scene, replay, entities, links],
+      dependencies: [scene, entities, links],
       revertOnUpdate: true,
     },
-  );
-  useGSAP(
-    () => {
-      flow.current?.paused(paused);
-    },
-    { scope: svg, dependencies: [paused, scene, replay] },
   );
   // Keep the previous camera position when navigating during a tween.
   useGSAP(

@@ -1,6 +1,5 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { useMemo, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { storyboard, type Part } from "../course/storyboard";
@@ -124,7 +123,6 @@ function compose(
   story: Story,
   slug: string,
   position: number,
-  range: HTMLInputElement,
   clock: HTMLOutputElement,
   display: Display,
 ) {
@@ -145,7 +143,7 @@ function compose(
       ? 9
       : 7.5;
   const state = { t: 0 };
-  const tl = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 2.4 });
+  const tl = gsap.timeline({ paused: true, repeat: -1 }).timeScale(2);
   const draw = () => {
     const t = state.t;
     const cueIndex = cues.findLastIndex(([at]) => at <= t);
@@ -159,11 +157,10 @@ function compose(
       lastCue = cueIndex;
     }
     display.seek(t);
-    range.value = String(Math.round(t * 1000));
     const time = t * total;
     const current = trace?.find(([until]) => time < Number(until));
     clock.value = total
-      ? `${time.toFixed(1).replace(".", ",")} ms · ${current?.[1] ?? "Fin"}`
+      ? (current?.[1] ?? "Fin")
       : slug === "dma" && position === 2
         ? `${items.filter(({ part }) => part.payload && part.frames.at(-1)!.at <= t).length * 512} / 4 096 octets`
         : "";
@@ -363,12 +360,8 @@ export function Walkthrough({
 }) {
   const story = useMemo(() => storyboard(slug, position), [slug, position]);
   const svg = useRef<SVGSVGElement>(null),
-    range = useRef<HTMLInputElement>(null),
     clock = useRef<HTMLOutputElement>(null);
   const display = useRef<Display>(null);
-  const animation = useRef<gsap.core.Timeline | null>(null);
-  const [paused, pause] = useState(false);
-  const [speed, setSpeed] = useState(1);
   useGSAP(
     () => {
       const tl = compose(
@@ -376,16 +369,13 @@ export function Walkthrough({
         story,
         slug,
         position,
-        range.current!,
         clock.current!,
         display.current!,
       );
-      animation.current = tl;
       const media = matchMedia("(prefers-reduced-motion: reduce)");
       function sync() {
         if (media.matches) tl.pause().progress(1);
         else tl.restart();
-        pause(media.matches);
       }
       sync();
       media.addEventListener("change", sync);
@@ -414,7 +404,6 @@ export function Walkthrough({
         iso(a.part.frames[0].point)[1] - iso(b.part.frames[0].point)[1]
       );
     });
-  const control = "rounded-md border p-2 hover:bg-accent";
   return (
     <figure className="mt-3">
       <svg
@@ -527,56 +516,6 @@ export function Walkthrough({
           ref={clock}
         />
       </figcaption>
-      <div className="flex items-center gap-2 border-t px-2 py-3">
-        <button
-          className={control}
-          aria-label={paused ? "Lire" : "Pause"}
-          onClick={() => {
-            animation.current?.paused(!paused);
-            pause(!paused);
-          }}
-        >
-          {paused ? <Play size={16} /> : <Pause size={16} />}
-        </button>
-        <button
-          className={control}
-          aria-label="Rejouer"
-          onClick={() => {
-            animation.current?.restart();
-            pause(false);
-          }}
-        >
-          <RotateCcw size={16} />
-        </button>
-        <input
-          ref={range}
-          type="range"
-          min="0"
-          max="1000"
-          defaultValue={0}
-          className="min-w-0 flex-1 accent-primary"
-          aria-label="Position de l’animation"
-          onInput={(e) => {
-            animation.current?.pause().progress(+e.currentTarget.value / 1000);
-            pause(true);
-          }}
-        />
-        <select
-          className={control + " bg-background text-sm"}
-          aria-label="Vitesse"
-          value={speed}
-          onChange={(e) => {
-            setSpeed(+e.target.value);
-            animation.current?.timeScale(+e.target.value);
-          }}
-        >
-          {[0.5, 1, 1.5, 2].map((n) => (
-            <option key={n} value={n}>
-              {String(n).replace(".", ",")}×
-            </option>
-          ))}
-        </select>
-      </div>
     </figure>
   );
 }

@@ -19,10 +19,12 @@ export function CourseLayout({
   children,
   course,
   current,
+  allowSolo = true,
 }: {
   children: ReactNode;
   course: Course;
   current: number;
+  allowSolo?: boolean;
 }) {
   const [solo, setSolo] = useState(false);
   const compact = useMediaQuery("(max-width: 1260px)");
@@ -45,16 +47,18 @@ export function CourseLayout({
           <Sidebar collapsible="icon">
             <Outline course={course} current={current} />
           </Sidebar>
-          <SidebarInset className="lesson-main" data-solo={solo}>
-            <button
-              type="button"
-              className="solo-toggle"
-              aria-pressed={solo}
-              onClick={() => setSolo(!solo)}
-            >
-              {solo ? <PanelsTopLeft size={16} /> : <MonitorPlay size={16} />}
-              {solo ? "Avec explications" : "Animation seule"}
-            </button>
+          <SidebarInset className="lesson-main" data-solo={allowSolo && solo}>
+            {allowSolo && (
+              <button
+                type="button"
+                className="solo-toggle"
+                aria-pressed={solo}
+                onClick={() => setSolo(!solo)}
+              >
+                {solo ? <PanelsTopLeft size={16} /> : <MonitorPlay size={16} />}
+                {solo ? "Avec explications" : "Animation seule"}
+              </button>
+            )}
             {children}
           </SidebarInset>
         </div>

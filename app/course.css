@@ -360,3 +360,12 @@
     grid-column: 2;
   }
 }
+
+@container (min-width: 960px) {
+  .lesson-footer li[aria-current]:has(a span) {
+    width: auto;
+  }
+  .lesson-footer li[aria-current] a:has(span) {
+    padding-inline: 12px;
+  }
+}
