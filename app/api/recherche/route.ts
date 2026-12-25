@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   themes as t,
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     .from(t)
     .where(and(...terms.map((term) => sql`${t.slug} like ${"%" + term + "%"}`)))
     .limit(30);
-  const text = sql`translate(lower(concat_ws(' ',${t.slug},${c.slug},${l.slug},${l.title},${l.intro},${s.title},${s.body},${s.note})), 'àâçéèêëîïôùûü','aaceeeeiiouuu')`;
+  const text = sql`translate(lower(concat_ws(' ',${t.slug},${c.slug},${c.title},${l.slug},${l.title},${l.intro},${s.title},${s.body},${s.note})), 'àâçéèêëîïôùûü','aaceeeeiiouuu')`;
   const results = terms.length
     ? await db
         .select({
@@ -35,7 +35,11 @@ export async function GET(request: Request) {
         .innerJoin(l, eq(l.chapterId, c.id))
         .innerJoin(s, eq(s.lessonId, l.id))
         .where(
-          and(...terms.map((term) => sql`${text} like ${"%" + term + "%"}`)),
+          and(
+            gt(l.position, 0),
+            gt(s.position, 0),
+            ...terms.map((term) => sql`${text} like ${"%" + term + "%"}`),
+          ),
         )
         .groupBy(t.id, c.id, l.id)
         .orderBy(
