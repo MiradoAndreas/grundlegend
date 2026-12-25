@@ -8,13 +8,36 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { Device } from "../../components/visualization/computer";
-import type { Scene } from "../../components/visualization/engine";
+export type SceneNode = {
+  kind:
+    | "app"
+    | "kernel"
+    | "ram"
+    | "disk"
+    | "cpu"
+    | "queue"
+    | "lock"
+    | "stack"
+    | "process"
+    | "file"
+    | "table"
+    | "cores"
+    | "timeline"
+    | "cycle"
+    | "grid"
+    | "keyboard";
+  label: string;
+  value: string;
+  goal: string;
+  body: string;
+};
 
-export type StepPresentation = Scene<Device> & {
+export type StepPresentation = {
+  detail?: string;
+  question?: string;
   name: string;
-  detail: string;
-  caption: string;
+  nodes: SceneNode[];
+  focus: number;
   quiz?: { label: string; feedback: string; correct: boolean }[];
 };
 

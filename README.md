@@ -25,9 +25,11 @@ npm run db:push
 npm run db:seed
 ```
 
-La seconde commande initialise le thème « Systèmes d’exploitation ». Le fichier `lib/db/chapters.json` décrit les chapitres et `lib/db/content.mjs` fournit les leçons, leurs étapes, les tableaux et les légendes. Le chargement est transactionnel. Conservez les slugs et les positions des étapes lors des mises à jour pour préserver les validations.
+La seconde commande initialise le thème « Systèmes d’exploitation ». Le fichier `lib/db/chapters.json` décrit les chapitres et `lib/db/content.mjs` fournit les leçons, leurs étapes, les tableaux et les légendes. Le cours contient 10 chapitres et 55 leçons. Les deux premières leçons suivent chacune une scène animée en sept étapes. Les 53 suivantes proposent trois observations et un quiz corrigé. Les configurations des scènes proviennent des observations dans `content.mjs`. Les composants SVG, les animations GSAP et les expériences interactives se trouvent dans `components/visualization/`. Lancez `node lib/db/content.test.mjs` pour vérifier le plan et les présentations.
 
-Le thème conserve la table historique `lessons`. Chaque chapitre regroupe plusieurs entrées de `chapter_lessons`. Chaque entrée possède des étapes ordonnées dans `lesson_steps`. Les chapitres déjà terminés avant cette évolution conservent leurs acquis lors du chargement.
+Le chargement est transactionnel. Conservez les slugs et les positions des étapes lors des mises à jour pour préserver les validations.
+
+Le thème conserve la table historique `lessons`. Chaque chapitre regroupe plusieurs entrées de `chapter_lessons`. Chaque entrée possède des étapes ordonnées dans `lesson_steps`. Les anciennes leçons et étapes retirées du plan conservent leurs validations avec une position négative. Le plan ne compte que les positions positives. Le quiz est une nouvelle validation obligatoire pour terminer chaque leçon.
 
 Le bouton « Suivant » valide uniquement l’étape affichée. Les numéros permettent de naviguer librement. Le pourcentage global correspond aux étapes validées dans `step_progress`. Le plan compte les leçons entièrement terminées. Le cookie HttpOnly `grundlegend` identifie le navigateur pendant un an après la dernière validation. Sa suppression fait perdre l’accès à cette progression.
 
@@ -55,4 +57,4 @@ Utilisez le menu sur petit écran ou Ctrl+B (⌘B sur Mac) pour ouvrir ou rédui
 | Recherche       | `/recherche`  |
 | Langue du cours | `/langue`     |
 
-Les pages partagent l’en-tête de `components/header.tsx`. Le layout partagé `components/course/course-layout.tsx` gère le plan à gauche, en mode compact de 768 à 1 260 px et en panneau superposé sous 768 px. Les schémas SVG sont rendus avec les données de la leçon. Les fichiers `files.png` et `fcfs.png` sont les illustrations fournies pour les deux exemples d’ordonnancement.
+Les pages partagent l’en-tête de `components/header.tsx`. Le layout partagé `components/course/course-layout.tsx` gère le plan à gauche, en mode compact de 768 à 1 260 px et en panneau superposé sous 768 px. Les schémas SVG sont rendus avec les données de la leçon.

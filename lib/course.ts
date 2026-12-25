@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { db } from "./db";
 import { themes, chapters, lessons, steps, progress } from "./db/schema";
 
@@ -33,7 +33,13 @@ export async function catalog(slug?: string) {
         sql`${progress.visitor} = ${visitorId}`,
       ),
     )
-    .where(slug ? eq(themes.slug, slug) : undefined)
+    .where(
+      and(
+        gt(lessons.position, 0),
+        gt(steps.position, 0),
+        slug ? eq(themes.slug, slug) : undefined,
+      ),
+    )
     .orderBy(themes.id, chapters.position, lessons.position, steps.position);
   return [...Map.groupBy(rows, (r) => r.theme.id).values()].map((group) => {
     const theme = group[0].theme;

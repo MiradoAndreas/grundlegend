@@ -1,0 +1,120 @@
+.machine {
+  margin-top: 20px;
+  container-type: inline-size;
+}
+.machine-board {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 40%, #302b28, #211e1c 80%);
+  color: #f6eade;
+  border: 1px solid #49403b;
+}
+.machine-board svg.camera {
+  width: 100%;
+  display: block;
+  aspect-ratio: 620/380;
+}
+.machine button {
+  cursor: pointer;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.machine-board button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 36px;
+}
+.machine-board button:hover,
+.machine .magnify {
+  background: #ffffff14;
+}
+.machine .magnify {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.machine-board button svg {
+  width: 18px;
+  height: 18px;
+}
+.machine-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #ffffff17;
+  padding: 5px 10px;
+  background: #ffffff04;
+}
+.machine input {
+  accent-color: #ec9966;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+.machine-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+.machine-tabs button,
+.experiment button {
+  padding: 9px 5px;
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.machine button[aria-pressed="true"],
+.machine-tabs button:hover,
+.experiment button:hover {
+  color: var(--primary);
+  background: var(--accent);
+  border-color: var(--primary);
+}
+.machine-caption,
+.experiment {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.machine-caption p {
+  margin-top: 5px;
+  color: var(--subtle);
+}
+.experiment {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.experiment label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.experiment output {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  margin-top: 6px;
+  color: var(--primary);
+  font-weight: 600;
+}
+@container (max-width:450px) {
+  .machine button {
+    font-size: 12px;
+  }
+  .machine-board svg.camera text {
+    font-weight: 600;
+  }
+  .machine .magnify {
+    right: 4px;
+    top: 4px;
+  }
+}
+.machine-board[data-zoom="true"] .peripheral {
+  opacity: 0;
+  visibility: hidden;
+}
